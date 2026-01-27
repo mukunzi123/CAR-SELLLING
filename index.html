@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WWW.CarSelling.com</title>
+  <link rel="stylesheet" href="car.css">
+</head>
+<body>
+    <header>🚗 Welcome to WWW.CarSelling.com</header>
+
+    <nav>
+    <a href="index.html">Home</a>
+    <a href="buy car.html">Buy Car</a>
+    <a href="pub.html">Pub</a>
+    <a href="about as.html">About Us</a>
+    <a href="contact.html">Contact</a>
+    <button id="logout-btn" style="display: none; margin-left: 10px; padding: 8px 15px; border: none; background-color: #f44336; color: white; cursor: pointer; border-radius: 5px;">
+        Log Out
+    </button>
+  </nav>
+
+  <section class="cars">
+    <div class="car">
+      <img src="1.png" alt="Car 1">
+      <h3>BMW X5</h3>
+      <p>Price: $22,000</p>
+     <a href="buy car.html" class="buy-btn">Buy now</a>
+    </div>
+
+    <div class="car">
+      <img src="2.PNG" alt="Car 2">
+      <h3>Toyota Corolla</h3>
+      <p>Price: $26,000</p>
+     <a href="buy car.html" class="buy-btn">Buy now</a>
+    </div>
+
+    <div class="car">
+      <img src="1c.jpg" alt="Car 3">
+      <h3>Mercedes-Benz</h3>
+      <p>Price: $27,000</p>
+     <a href="buy car.html" class="buy-btn">Buy now</a>
+    </div>
+
+    <div class="car">
+      <img src="1d.jpg" alt="Car 4">
+      <h3>Audi A4</h3>
+      <p>Price: $28,000</p>
+     <a href="buy car.html" class="buy-btn">Buy now</a>
+    </div>
+
+    <div class="car">
+      <img src="1g.jpg" alt="Car 5">
+      <h3>Nissan Patrol</h3>
+      <p>Price: $29,000</p>
+      <a href="buy car.html" class="buy-btn">Buy now</a>
+    </div>
+
+    <div class="car">
+      <img src="1h.jpg" alt="Car 6">
+      <h3>Range Rover</h3>
+      <p>Price: $30,000</p>
+      <a href="buy car.html" class="buy-btn">Buy now</a>
+    </div>
+  </section>
+
+<div id="authModal" class="modal">
+  <div class="modal-content">
+    <h3 id="modalTitle">Login</h3>
+    <form id="authForm">
+      <input type="email" id="email" placeholder="Email" required><br><br>
+      <input type="password" id="password" placeholder="Password" required><br><br>
+      <input type="text" id="displayName" placeholder="Name (Signup only)"><br><br>
+      <button type="submit">Submit</button>
+    </form>
+    <p>
+      <span id="toggleTextLogin">Don't have an account? <a href="#" id="toggleAuth">Signup</a></span>
+      <span id="toggleTextSignup" style="display:none;">Already have account? <a href="#" id="toggleAuth2">Login</a></span>
+    </p>
+  </div>
+</div>
+
+    <footer>
+    <h2>DESIGN: Mukunzi Fabien 💖✨</h2>
+    <p>Software Developer<br>
+      E-mail: mukunzifabien5@gmail.com<br>
+      📞 0794497850 // 0789679947
+    </p>
+    
+        <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js"; 
+
+        // ⚠️ YOUR FIREBASE CONFIGURATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyCo7ZcCiDNOSIWYKh9iYN9fKEfC1rzH9qs",
+            authDomain: "fabienflims.firebaseapp.com",
+            projectId: "fabienflims",
+            storageBucket: "fabienflims.appspot.com",
+            messagingSenderId: "256485644442",
+            appId: "1:256485644442:web:d32dbfc44e291aca252723",
+            measurementId: "G-2QBR0TCFYC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // DOM Elements
+        const authModal = document.getElementById("authModal");
+        const authForm = document.getElementById("authForm");
+        const modalTitle = document.getElementById("modalTitle");
+        const displayNameInput = document.getElementById("displayName");
+        const toggleAuth = document.getElementById("toggleAuth");
+        const toggleAuth2 = document.getElementById("toggleAuth2");
+        const toggleTextLogin = document.getElementById("toggleTextLogin");
+        const toggleTextSignup = document.getElementById("toggleTextSignup");
+        const buyButtons = document.querySelectorAll(".buy-btn"); 
+        const logoutButton = document.getElementById("logout-btn");
+
+        // --- Modal Functions ---
+
+        function closeModal(){
+            authModal.style.display = "none";
+        }
+
+        function openModal(mode){
+          authModal.style.display = "block";
+          if(mode === "Login"){
+            modalTitle.textContent = "Login";
+            displayNameInput.style.display = "none";
+            toggleTextLogin.style.display = "inline";
+            toggleTextSignup.style.display = "none";
+          } else {
+            modalTitle.textContent = "Signup";
+            displayNameInput.style.display = "block";
+            toggleTextLogin.style.display = "none";
+            toggleTextSignup.style.display = "inline";
+          }
+        }
+
+        // --- Auth Functions ---
+
+        async function signup(email, password, name){
+          try{
+            const userCred = await createUserWithEmailAndPassword(auth, email, password);
+            // Save user data to Firestore
+            await setDoc(doc(db, "users", userCred.user.uid), {email, name, createdAt: new Date()});
+            closeModal();
+            alert("Signup Successful! Welcome " + name);
+          }catch(err){ 
+            alert("Signup Error: " + err.message); 
+          }
+        }
+
+        async function login(email, password){
+          try{
+            await signInWithEmailAndPassword(auth, email, password);
+            closeModal();
+            alert("Login Successful!");
+          }catch(err){ 
+            alert("Login Error: " + err.message); 
+          }
+        }
+
+        async function logout(){
+          try {
+            await signOut(auth);
+            alert("You have been logged out.");
+          } catch(err) {
+            alert("Logout Error: " + err.message);
+          }
+        }
+
+
+        // --- Event Listeners and Initial State ---
+
+        // AUTH STATE LISTENER (Controls modal/button visibility)
+        onAuthStateChanged(auth, user => {
+          if(user){
+            closeModal();
+            if (logoutButton) logoutButton.style.display = "inline"; 
+            console.log("User logged in:", user.email);
+          } else {
+            // If no user, ensure the modal is open immediately
+            openModal("Login");
+            if (logoutButton) logoutButton.style.display = "none"; 
+            console.log("User logged out");
+          }
+        });
+
+        // Buy button logic: Force login if not authenticated
+        buyButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                if (!auth.currentUser) {
+                    openModal("Login"); 
+                    alert("You must log in to buy a car!");
+                } else {
+                    alert(`Thanks for your interest, ${auth.currentUser.displayName || auth.currentUser.email}!`);
+                }
+            });
+        });
+
+        // Toggle links (Signup/Login switching)
+        toggleAuth.addEventListener("click", e => { 
+            e.preventDefault(); 
+            openModal("Signup"); 
+        });
+        toggleAuth2.addEventListener("click", e => { 
+            e.preventDefault(); 
+            openModal("Login"); 
+        });
+
+        // LOGOUT BUTTON LISTENER
+        if (logoutButton) {
+            logoutButton.addEventListener("click", logout);
+        }
+
+        // Form submit listener
+        authForm.addEventListener("submit", async e => {
+          e.preventDefault();
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const name = displayNameInput.value;
+          
+          if(modalTitle.textContent === "Signup"){
+            if(!name){ alert("Enter your name!"); return; }
+            await signup(email, password, name);
+          } else {
+            await login(email, password);
+          }
+          authForm.reset();
+        });
+        console.log("Website ya FabienFlims iri online!");
+
+    </script>
+  </footer>
+</body>
+</html>
